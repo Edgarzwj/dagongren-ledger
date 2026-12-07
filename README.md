@@ -40,11 +40,21 @@
 
 直接用浏览器打开 `打工人小账本.html` 即可。手机上可部署成网页后「分享 → 添加到主屏幕」当 APP 用。
 
+## Offer Compare · 两份工作机会怎么选
+
+给支持本地 Node.js 18+ 的 AI 助手两份匿名 Offer，比较年均到手收入、工作成本、加班与通勤时间、真实时薪，以及 B 追平 A 时薪所需的到手月薪。混合办公按每月实际通勤天数计。虚构样例中，B 每月平均多留 2,050 元，同时多占用 30 小时，真实时薪从 A 的 80.00 元降至 78.33 元。
+
+[下载可安装 ZIP](dist/offer-compare.zip?raw=true) · [技能说明](skills/offer-compare/SKILL.md) · [完整算例](skills/offer-compare/examples/comparison.md)
+
+将 ZIP 解压到助手的 `offer-compare` 技能目录，确认目录下直接可见 `SKILL.md`。Codex 的默认用户位置是 `~/.codex/skills/offer-compare/`。在新会话里可问：“比较样例里的 A 和 B，多拿多少钱、每月多花多少小时？”
+
 ## 项目结构（存放规范）
 
 ```
 dagongren-ledger/
-├── 打工人小账本.html     # 唯一产物：单文件应用（零依赖、全内联、真·离线）
+├── 打工人小账本.html     # 单文件记账应用（零依赖、全内联、真·离线）
+├── skills/offer-compare/ # 独立的 Offer 对比 Agent Skill
+├── dist/offer-compare.zip # Skill 安装包
 ├── README.md            # 中文文档
 ├── README_EN.md         # English documentation
 ├── LICENSE              # MIT
@@ -73,6 +83,8 @@ dagongren-ledger/
 ## 贡献
 
 欢迎 Fork / PR。请保持「单文件、零依赖」架构：所有改动内联进 `打工人小账本.html`。
+
+Agent Skill 的修改放在 `skills/offer-compare/`。在仓库根目录运行 `node --test tests/offer-compare.test.mjs` 对照网页公式，运行 `python tools/package_offer_compare.py` 重新生成安装包。
 
 ## 协议
 

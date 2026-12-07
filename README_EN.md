@@ -40,11 +40,21 @@ The market splits into two camps; we close the loop in between:
 
 Open `打工人小账本.html` in any modern browser. On mobile, deploy it as a web page and use "Share → Add to Home Screen" to use it like an app.
 
+## Offer Compare agent skill
+
+Compare two job offers or a change in working arrangements using take-home pay, guaranteed salary months, work-related expenses, regular hours, extra overtime, and actual commuting days. In the fictional example, B yields CNY 2,050 more per average month and takes 30 more hours. Its effective hourly pay is CNY 78.33, compared with A's CNY 80.00.
+
+[Download the installable ZIP](dist/offer-compare.zip?raw=true) · [Skill instructions](skills/offer-compare/SKILL.md) · [Worked comparison](skills/offer-compare/examples/comparison.md)
+
+Extract the ZIP into an `offer-compare` folder in your agent's skill directory, with `SKILL.md` directly inside. Codex uses `~/.codex/skills/offer-compare/` by default. Start a fresh session and ask your agent to compare the two sample offers. Local execution uses Node.js 18+.
+
 ## Project Structure (Storage Convention)
 
 ```
 dagongren-ledger/
-├── 打工人小账本.html     # The only artifact: single-file app (zero-dep, fully inlined, truly offline)
+├── 打工人小账本.html     # Standalone offline ledger
+├── skills/offer-compare/ # Job offer comparison agent skill
+├── dist/offer-compare.zip # Agent installation package
 ├── README.md            # Chinese documentation
 ├── README_EN.md         # English documentation
 ├── LICENSE              # MIT
@@ -73,6 +83,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md): absorb from mature peers (editable recor
 ## Contributing
 
 Forks / PRs welcome. Keep the "single-file, zero-dependency" architecture: inline all changes into `打工人小账本.html`.
+
+For agent skill changes, edit `skills/offer-compare/`. Run `node --test tests/offer-compare.test.mjs` to check the web app's formula and `python tools/package_offer_compare.py` to rebuild the installation ZIP.
 
 ## License
 
