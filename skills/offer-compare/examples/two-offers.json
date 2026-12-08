@@ -1,0 +1,23 @@
+{
+  "currency": "CNY",
+  "A": {
+    "monthlyTakeHome": 15000,
+    "guaranteedPayMonths": 12,
+    "monthlyWorkCosts": 600,
+    "workdaysPerMonth": 20,
+    "regularHoursPerWorkday": 8,
+    "extraOvertimeHoursPerWorkday": 0.5,
+    "roundTripCommuteMinutes": 60,
+    "commuteDaysPerMonth": 10
+  },
+  "B": {
+    "monthlyTakeHome": 16200,
+    "guaranteedPayMonths": 13,
+    "monthlyWorkCosts": 1100,
+    "workdaysPerMonth": 20,
+    "regularHoursPerWorkday": 8,
+    "extraOvertimeHoursPerWorkday": 1.5,
+    "roundTripCommuteMinutes": 60,
+    "commuteDaysPerMonth": 20
+  }
+}
