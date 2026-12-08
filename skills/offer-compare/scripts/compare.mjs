@@ -16,14 +16,14 @@ function checkKeys(value, keys, label) {
   }
 }
 
-function metrics(offer, label) {
+function checkOffer(offer, label) {
   checkKeys(offer, fields, label);
   for (const field of fields) {
     if (!Number.isFinite(offer[field]) || offer[field] < 0) {
       throw new Error(label + '.' + field + ' must be an explicit nonnegative number.');
     }
   }
-  const { monthlyTakeHome, guaranteedPayMonths, monthlyWorkCosts, workdaysPerMonth,
+  const { guaranteedPayMonths, workdaysPerMonth,
     regularHoursPerWorkday, extraOvertimeHoursPerWorkday, roundTripCommuteMinutes,
     commuteDaysPerMonth } = offer;
   if (guaranteedPayMonths === 0) throw new Error(label + '.guaranteedPayMonths must be positive.');
@@ -35,14 +35,20 @@ function metrics(offer, label) {
   if (workingDayHours === 0 || workingDayHours + commuteHoursPerTripDay > 24) {
     throw new Error(label + ': check the working-day, extra overtime and round-trip commute hours.');
   }
+}
 
+// BEGIN SHARED OFFER ENGINE
+function offerMetrics(offer) {
+  const { monthlyTakeHome, guaranteedPayMonths, monthlyWorkCosts, workdaysPerMonth,
+    regularHoursPerWorkday, extraOvertimeHoursPerWorkday, roundTripCommuteMinutes,
+    commuteDaysPerMonth } = offer;
   // Dagongren Ledger annualizes additional salary payments over 12 calendar months.
   const annualTakeHome = monthlyTakeHome * guaranteedPayMonths;
   const monthlyTakeHomeAverage = annualTakeHome / 12;
   const monthlyAfterWorkCosts = monthlyTakeHomeAverage - monthlyWorkCosts;
   const monthlyRegularHours = regularHoursPerWorkday * workdaysPerMonth;
   const monthlyOvertimeHours = extraOvertimeHoursPerWorkday * workdaysPerMonth;
-  const monthlyCommuteHours = commuteHoursPerTripDay * commuteDaysPerMonth;
+  const monthlyCommuteHours = roundTripCommuteMinutes / 60 * commuteDaysPerMonth;
   const monthlyCommittedHours = monthlyRegularHours + monthlyOvertimeHours + monthlyCommuteHours;
   return {
     ordinaryMonthlyTakeHome: monthlyTakeHome, annualTakeHome, monthlyTakeHomeAverage,
@@ -52,22 +58,30 @@ function metrics(offer, label) {
   };
 }
 
-function compare(input) {
-  checkKeys(input, ['currency', 'A', 'B'], 'input');
-  if (typeof input.currency !== 'string' || !Intl.supportedValuesOf('currency').includes(input.currency)) {
-    throw new Error('Use one supported three-letter currency code for both offers, such as CNY or USD.');
-  }
-  const A = metrics(input.A, 'A');
-  const B = metrics(input.B, 'B');
+function calculateValidatedOffers(input) {
+  const A = offerMetrics(input.A);
+  const B = offerMetrics(input.B);
   const differenceBMinusA = {};
   for (const field of Object.keys(A)) differenceBMinusA[field] = B[field] - A[field];
   const targetPay = (A.effectiveHourlyPay * B.monthlyCommittedHours + B.monthlyWorkCosts)
     * 12 / input.B.guaranteedPayMonths;
+  const digits = new Intl.NumberFormat('en', { style: 'currency', currency: input.currency })
+    .resolvedOptions().maximumFractionDigits;
+  const scale = 10 ** digits;
+  const minimum = Math.max(0, Math.ceil(Number((targetPay * scale).toPrecision(15))) / scale);
+  for (const measures of [A, B, differenceBMinusA]) {
+    for (const [key, value] of Object.entries(measures)) {
+      if (!Number.isFinite(value)) throw new RangeError('The supplied values exceed the calculator range.');
+      measures[key] = Number(value.toFixed(2));
+    }
+  }
+  if (!Number.isFinite(minimum)) throw new RangeError('The supplied values exceed the calculator range.');
   return {
     currency: input.currency, A, B, differenceBMinusA,
-    minimumMonthlyTakeHomeForBToMatchAHourly: Math.max(0, targetPay),
+    minimumMonthlyTakeHomeForBToMatchAHourly: minimum,
   };
 }
+// END SHARED OFFER ENGINE
 
 try {
   const args = process.argv.slice(2);
@@ -76,20 +90,14 @@ try {
   } else {
     if (args.length !== 1 || (args[0] !== '-' && args[0].startsWith('-'))) throw new Error(usage);
     const raw = readFileSync(args[0] === '-' ? 0 : args[0], 'utf8').replace(/^\uFEFF/, '');
-    const report = compare(JSON.parse(raw));
-    const currencyDigits = new Intl.NumberFormat('en', { style: 'currency', currency: report.currency })
-      .resolvedOptions().maximumFractionDigits;
-    const formatted = JSON.stringify(report, (key, value) => {
-      if (typeof value !== 'number') return value;
-      if (!Number.isFinite(value)) throw new Error('The supplied values exceed the calculator range.');
-      // Round the minimum upward to an amount the employer can actually pay.
-      if (key === 'minimumMonthlyTakeHomeForBToMatchAHourly') {
-        const scale = 10 ** currencyDigits;
-        return Math.ceil(Number((value * scale).toPrecision(15))) / scale;
-      }
-      return Number(value.toFixed(2));
-    }, 2);
-    console.log(formatted);
+    const input = JSON.parse(raw);
+    checkKeys(input, ['currency', 'A', 'B'], 'input');
+    if (typeof input.currency !== 'string' || !Intl.supportedValuesOf('currency').includes(input.currency)) {
+      throw new Error('Use one supported three-letter currency code for both offers, such as CNY or USD.');
+    }
+    checkOffer(input.A, 'A');
+    checkOffer(input.B, 'B');
+    console.log(JSON.stringify(calculateValidatedOffers(input), null, 2));
   }
 } catch (error) {
   console.error(error.message);

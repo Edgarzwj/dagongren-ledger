@@ -25,9 +25,10 @@
 
 ## 二、状态与模块边界
 
-- 状态集中在 `S` 对象：`records / fixed / settings / freedom / seeded`，统一 `load(k,def)` / `save(k,v)`。
+- `S` 保存流水、固定账单、时薪、储蓄目标、分类预算与已保存的 Offer 对比。整个账本由 `persist()` 一次写入 `wb_ledger_state`。首次加载会读取旧分键数据，迁移成功后才清理旧键。JSON 恢复与本地读取共用数据校验。
+- 网页仍可直接双击打开。Offer 的计算公式同步自 `skills/offer-compare/scripts/compare.mjs`，更新公式后运行 `python tools/package_offer_compare.py --sync-web` 生成离线网页内嵌版本和技能包。
 - 核心模块不超过 3–4 个；加功能走「加 1 个模块」迭代，不一次堆砌。
-- 新模块数据用新 key，不影响老数据（向后兼容）。
+- 新增字段要为旧存档提供默认值，并纳入备份与恢复。
 
 ---
 

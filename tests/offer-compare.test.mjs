@@ -57,3 +57,18 @@ test('invalid or missing assumptions produce errors instead of silent zeroes', (
   const negative = run({ ...sample, A: { ...sample.A, monthlyTakeHome: 100, monthlyWorkCosts: 120 } });
   assert.equal(JSON.parse(negative.stdout).A.monthlyAfterWorkCosts, -20);
 });
+
+test('offline HTML embeds the skill engine and rejects incompatible saved offers', () => {
+  const html = readFileSync(new URL('../打工人小账本.html', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+  const cliText = readFileSync(cli, 'utf8').replaceAll('\r\n', '\n');
+  const shared = /\/\/ BEGIN SHARED OFFER ENGINE[\s\S]*?\/\/ END SHARED OFFER ENGINE/;
+  assert.equal(html.match(shared)?.[0], cliText.match(shared)[0]);
+  const functions = html.slice(html.indexOf('// BEGIN SHARED OFFER ENGINE'), html.indexOf('function resetOfferView()'));
+  function calculate(input) {
+    return runInNewContext(functions + '\nJSON.stringify(calculateValidatedOffers(validateOfferComparison(input)))', { input });
+  }
+  assert.deepEqual(JSON.parse(calculate(sample)), JSON.parse(run(sample).stdout));
+  assert.throws(() => calculate({ ...sample, A:{ ...sample.A, commuteDaysPerMonth:21 } }), /通勤天数/);
+  assert.throws(() => calculate({ ...sample, currency:'USD' }), /人民币/);
+  assert.throws(() => calculate({ ...sample, A:{ ...sample.A, monthlyTakeHome:1e308 } }), /数值过大/);
+});
