@@ -278,7 +278,7 @@
   .modal-box h3{margin:0 0 14px;color:var(--mint-deep);font-size:18px;}
   .modal-box .btn-row{margin-top:14px;}
 
-  /* 命价本 */
+  /* 消费折合工时 */
   .life-num{font-size:30px;font-weight:800;color:var(--red);line-height:1.1;margin-top:4px;}
   .life-sub{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.75;}
   .life-sub b{color:var(--ink);}
@@ -897,7 +897,7 @@ function renderHome(){
   $('incMonth').textContent=money(inc);
   $('flexMonth').textContent=money(flex);
   $('fixMonth').textContent=money(fix);
-  $('netMonth').textContent=(net>=0?'+':'')+money(net);
+  $('netMonth').textContent=(net<0?'−':net>0?'+':'')+money(Math.abs(net));
   $('hwHome').textContent=money(realHourly());
 
   renderToday();
@@ -1103,7 +1103,7 @@ function budgetAlerts(){
   return items;
 }
 
-/* ===================== 命价本 ===================== */
+/* ===================== 消费折合工时 ===================== */
 function renderLife(){
   const s=S.settings;
   const hw=realHourly();
