@@ -1,8 +1,12 @@
-# Dagongren Ledger (打工人小账本)
+<p align="right"><a href="./README.md">中文</a> | <strong>English</strong></p>
+
+# Workhour Ledger
+
+An offline ledger for income, expenses and effective hourly pay.
 
 Track income and expenses with a little piggy bank, check your monthly balance, and see how many working hours a purchase cost. Download a single HTML file to use it offline.
 
-[Download the ledger](打工人小账本.html?raw=true) · [中文](README.md)
+[Download the ledger](打工人小账本.html?raw=true)
 
 ![The ledger home screen with fictional data](assets/ledger-home.png)
 
