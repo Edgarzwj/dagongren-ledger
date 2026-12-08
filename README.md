@@ -1,8 +1,12 @@
-# 打工人小账本 (Dagongren Ledger)
+<p align="right"><strong>中文</strong> | <a href="./README_EN.md">English</a></p>
+
+# 时值 · Workhour Ledger
+
+打工人小账本
 
 用小猪存钱罐记下每笔收支，看看这个月还剩多少钱，以及一笔消费相当于工作多久。下载一个 HTML 文件即可离线使用。
 
-[下载小账本](打工人小账本.html?raw=true) · [English](README_EN.md)
+[下载小账本](打工人小账本.html?raw=true)
 
 ![小账本首页，使用虚构数据](assets/ledger-home.png)
 
